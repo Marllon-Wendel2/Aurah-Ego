@@ -1,0 +1,22 @@
+# Controle de versão e editor
+.git
+.gitignore
+.vscode
+.idea
+
+# Variáveis sensíveis locais (NUNCA embutir segredos na imagem Docker!)
+.env
+.env.*
+!.env.example
+
+# Dependências e caches (serão gerenciados no container / volume)
+vendor
+node_modules
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# Documentação de estudo local e enunciado
+docs
+Desafio Técnico.pdf

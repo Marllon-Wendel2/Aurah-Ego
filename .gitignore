@@ -1,0 +1,40 @@
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# ==============================================================================
+# Arquivos de estudo, planejamento e enunciado (NÃO COMMITAR)
+# ==============================================================================
+# Ignora todos os arquivos Markdown do projeto...
+*.md
+# ...EXCETO o README.md da raiz, que faz parte da entrega oficial do desafio!
+!README.md
+# Garante que as pastas de estudo fiquem fora do controle de versão
+/docs/
+/Planos Aulas/
+# Ignora o PDF do enunciado do desafio
+Desafio Técnico.pdf

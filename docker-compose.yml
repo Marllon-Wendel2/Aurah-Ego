@@ -1,0 +1,83 @@
+services:
+# ============================================================================
+# Serviço 1: Aplicação Laravel (PHP 8.4-FPM)
+# ============================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Passa UID/GID (ou usa 1000 como padrão se não definidos no ambiente)
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    container_name: todo-api-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      # Bind mount: espelha seu código local para dentro do container em tempo real.
+      # Editou no seu editor -> já está atualizado no container sem precisar rebuild!
+      - .:/var/www/html
+    depends_on:
+      postgres:
+        # Só sobe o app quando o healthcheck do Postgres confirmar que o banco aceita conexões
+        condition: service_healthy
+    networks:
+      - todo-network
+
+# ============================================================================
+# Serviço 2: Servidor Web Nginx (Proxy Reverso / Porta HTTP)
+# ============================================================================
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: todo-api-nginx
+    restart: unless-stopped
+    ports:
+      # Mapeia porta da sua máquina (padrão 8000) -> porta 80 do container Nginx
+      # Você acessará a API em: http://localhost:8000/api/...
+      - "${APP_PORT:-8000}:80"
+    volumes:
+      # Nginx precisa enxergar os arquivos em /public para servir estáticos e passar caminho pro FPM
+      - .:/var/www/html:ro
+      # Injeta nossa configuração customizada de virtual host do Nginx
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    networks:
+      - todo-network
+
+# ============================================================================
+# Serviço 3: Banco de Dados PostgreSQL 16
+# ============================================================================
+# ATENÇÃO AO NOME DO SERVIÇO: "postgres"
+# É esse nome que o Laravel usa no .env: DB_HOST=postgres
+  postgres:
+    image: postgres:16-alpine
+    container_name: todo-api-postgres
+    restart: unless-stopped
+    environment:
+      # Lê diretamente do seu .env (com valores padrão de fallback) -> Fonte única de verdade!
+      POSTGRES_DB: ${DB_DATABASE:-todo_api}
+      POSTGRES_USER: ${DB_USERNAME:-laravel}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      # Opcional, mas útil para você inspecionar o banco com DBeaver/TablePlus/psql na sua máquina
+      - "${FORWARD_DB_PORT:-5432}:5432"
+    volumes:
+      # Volume nomeado: mantém os dados salvos mesmo quando você derruba os containers (down)
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Testa se o Postgres realmente está aceitando conexões no banco configurado
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-laravel} -d ${DB_DATABASE:-todo_api}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - todo-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  todo-network:
+    driver: bridge
