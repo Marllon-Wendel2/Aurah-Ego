@@ -65,6 +65,7 @@ services:
     volumes:
       # Volume nomeado: mantém os dados salvos mesmo quando você derruba os containers (down)
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-testing-db.sql:/docker-entrypoint-initdb.d/init-testing-db.sql:ro
     healthcheck:
       # Testa se o Postgres realmente está aceitando conexões no banco configurado
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-laravel} -d ${DB_DATABASE:-todo_api}"]
