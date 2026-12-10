@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\TaskController;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -13,5 +14,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request): UserResource {
         return new UserResource($request->user());
     });
-    // Na Fase 3 (Task 12), as rotas do CRUD de Tarefas (/tasks) entrarão aqui dentro!
+
+    Route::apiResource('tasks', TaskController::class)->whereUuid('task');
 });
