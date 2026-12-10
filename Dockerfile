@@ -13,6 +13,7 @@ ARG GID=1000
 # - git, unzip, curl: usados pelo Composer para baixar pacotes
 # - libpq-dev: biblioteca cliente do PostgreSQL (obrigatória para pdo_pgsql!)
 # - libzip-dev: necessária para a extensão zip do PHP
+# - libicu-dev: biblioteca ICU necessária para a extensão intl (Number::format / i18n do Laravel)
 # - Ao final, limpamos o cache do apt para deixar a imagem mais leve
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
@@ -20,6 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     libpq-dev \
     libzip-dev \
+    libicu-dev \
     && docker-php-ext-install -j$(nproc) \
     pdo \
     pdo_pgsql \
@@ -27,6 +29,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zip \
     bcmath \
     pcntl \
+    intl \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
